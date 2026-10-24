@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "loz_hearts:heart_piece"
+    },
+    {
+      "item": "loz_hearts:heart_piece"
+    },
+    {
+      "item": "loz_hearts:heart_piece"
+    },
+    {
+      "item": "loz_hearts:heart_piece"
+    }
+  ],
+  "result": {
+    "id": "loz_hearts:heart_container",
+    "count": 1
+  }
+}
