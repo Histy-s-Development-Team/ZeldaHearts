@@ -1,7 +1,6 @@
 package net.oraclehisty.lozhearts.client.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -117,21 +116,6 @@ public class FourWayHealthBarOverlay {
    public static final HeartSet COLD_SWEAT_ICE = HeartSet.frames("csfrozen");
    public static final HeartSet HARDCORE_COLD_SWEAT_ICE = HeartSet.frames("hardcorecsfrozen");
    public static final HeartSet COLD_SWEAT_ICE_CONTAINER = HeartSet.frames("csfrozencontainer");
-   // Fat armor takes on the look of the hearts it covers: one set per heart type, plain fat for anything unmapped.
-   public static final FatHearts FAT = FatHearts.of("");
-   private static final Map<HeartSet, FatHearts> FAT_BY_HEARTS = new IdentityHashMap<>(Map.ofEntries(
-      Map.entry(NORMAL, FAT),
-      Map.entry(HARDCORE, FatHearts.of("hardcore")),
-      Map.entry(POISONED, FatHearts.of("poisoned")),
-      Map.entry(HARDCORE_POISONED, FatHearts.of("hardcorepoison")),
-      Map.entry(WITHERED, FatHearts.of("withered")),
-      Map.entry(HARDCORE_WITHERED, FatHearts.of("hardcorewithered")),
-      Map.entry(MALICE, FatHearts.of("malice")),
-      Map.entry(HARDCORE_MALICE, FatHearts.of("hardcoremalice")),
-      Map.entry(FROZEN, FatHearts.of("frozen")),
-      Map.entry(HARDCORE_FROZEN, FatHearts.of("hardcorefrozen"))
-   ));
-
    // Optional integrations; they never draw unless their mod is loaded.
    private static final boolean AETHER_LOADED = ModList.get().isLoaded("aether");
    private static final boolean LSO_LOADED = ModList.get().isLoaded("legendarysurvivaloverhaul");
@@ -235,28 +219,35 @@ public class FourWayHealthBarOverlay {
          }
       }
 
-      // Overeating fat armor sits over the hearts from the left, with its own containers past them, in the variant
-      // matching the hearts it covers.
-      FatHearts fatHearts = FAT_BY_HEARTS.getOrDefault(hearts, FAT);
+      // Overeating fat armor sits over the hearts from the left, with its own containers past them, drawn with
+      // Overeating's own fat heart sprite coloured like the heart in front in its slot: status and modded hearts, and
+      // with Overflowing Bars the colour of the layer showing there. Over normal hearts it keeps Overeating's orange.
       for (int slot = 0; slot < layout.fatSlots; slot++) {
          if (slot >= layout.containers) {
-            blit(guiGraphics, fatHearts.empty(), left, top, slot);
+            blit(guiGraphics, OvereatingCompat.fatContainer(hardcore), left, top, slot);
          }
 
          int fat = clampQuarters(layout.fat - slot * 4);
          if (fat > 0) {
-            blit(guiGraphics, fatHearts.hearts().overlayForQuarters(fat), left, top, slot);
+            HeartSet covered = slot < layout.containers ? frontSet(layout.health, slot, layout.containers, layout.stacked, healthLayers) : hearts;
+            ResourceLocation icon = OvereatingCompat.fatIcon(covered, covered != NORMAL && covered != HARDCORE, hardcore, fat);
+            if (icon != null) {
+               blit(guiGraphics, icon, left, top, slot);
+            }
          }
       }
 
       // Aether Life Shards: a silver aura over the first hearts, as many as the health Life Shards add, on whatever
       // Overflowing Bars layer is showing. Drawn last so it sits on top of every heart in the slot, the see-through
       // centre showing the heart beneath. It only covers hearts you still have, so damage below that much health
-      // takes it away; the last aura heart is cut to the quarter.
+      // takes it away; the last aura heart is cut to the quarter. Where Overeating fat armor covers the heart, the
+      // outline follows the fat heart's plumper shape instead (only with both The Aether and Overeating Plus loaded).
       for (int slot = 0; slot < layout.containers; slot++) {
          int aura = clampQuarters(layout.lifeShardAura - slot * 4);
          if (aura > 0) {
-            blit(guiGraphics, shard.forQuarters(aura), left, top, slot);
+            int fat = clampQuarters(layout.fat - slot * 4);
+            ResourceLocation outline = fat > 0 ? OvereatingCompat.fatAuraIcon(shard, aura, fat) : null;
+            blit(guiGraphics, outline != null ? outline : shard.forQuarters(aura), left, top, slot);
          }
       }
 
@@ -519,6 +510,18 @@ public class FourWayHealthBarOverlay {
       }
    }
 
+   /** The heart look shown in front in a slot, matching drawSlot: the top layer's where it reaches, else the one beneath. */
+   private static HeartSet frontSet(int value, int slot, int slots, boolean stacked, Layers layers) {
+      int capacity = slots * 4;
+      if (!stacked || value <= capacity) {
+         return stacked ? layers.singleRow() : layers.normal();
+      }
+
+      int layer = (value - 1) / capacity;
+      int quarters = clampQuarters((value - 1) % capacity + 1 - slot * 4);
+      return quarters > 0 ? layers.top(layer) : layers.lower(layer);
+   }
+
    /** The icon a slot shows on top for a value: what the AppleSkin health preview draws. */
    private static ResourceLocation frontIcon(int value, int slot, int slots, boolean stacked, Layers layers) {
       int capacity = slots * 4;
@@ -543,34 +546,13 @@ public class FourWayHealthBarOverlay {
       MODDED_HEARTS.put(enumName, new ModdedHearts(enabled, normal, hardcore));
    }
 
-   /** Same, plus the fat armor variants (Overeating Plus) to draw over those hearts. */
-   public static void registerHeartType(
-      String enumName, BooleanSupplier enabled, HeartSet normal, HeartSet hardcore, FatHearts fatNormal, FatHearts fatHardcore
-   ) {
-      registerHeartType(enumName, enabled, normal, hardcore);
-      synchronized (FAT_BY_HEARTS) {
-         FAT_BY_HEARTS.put(normal, fatNormal);
-         FAT_BY_HEARTS.put(hardcore, fatHardcore);
-      }
-   }
-
    /**
     * Lets an optional integration replace normal hearts (only normal ones, not poisoned, withered, frozen or modded
-    * types) while `applies` holds for the player, e.g. Tough As Nails' overheated hearts. Fat armor variants included.
+    * types) while `applies` holds for the player, e.g. Tough As Nails' overheated hearts. Fat armor over them is coloured
+    * from the hearts automatically.
     */
-   public static void registerNormalHeartsOverride(
-      BooleanSupplier enabled,
-      Predicate<Player> applies,
-      HeartSet normal,
-      HeartSet hardcore,
-      FatHearts fatNormal,
-      FatHearts fatHardcore
-   ) {
+   public static void registerNormalHeartsOverride(BooleanSupplier enabled, Predicate<Player> applies, HeartSet normal, HeartSet hardcore) {
       NORMAL_HEART_OVERRIDES.add(new NormalHeartsOverride(enabled, applies, normal, hardcore));
-      synchronized (FAT_BY_HEARTS) {
-         FAT_BY_HEARTS.put(normal, fatNormal);
-         FAT_BY_HEARTS.put(hardcore, fatHardcore);
-      }
    }
 
    /**
@@ -792,22 +774,6 @@ public class FourWayHealthBarOverlay {
    }
 
    private record NormalHeartsOverride(BooleanSupplier enabled, Predicate<Player> applies, HeartSet normal, HeartSet hardcore) {
-   }
-
-   /**
-    * Overeating Plus fat armor for one heart type: the fat icons drawn over the hearts (partials see-through, so the
-    * heart shows where the fat runs out) and the empty fat container used past the health hearts.
-    * Textures are fat + type + fullheart / threequarterheart / halfheart / quarterheart / emptyheart.
-    */
-   public record FatHearts(HeartSet hearts, ResourceLocation empty) {
-      public static FatHearts of(String type) {
-         return new FatHearts(
-            HeartSet.overlayOnly(
-               "fat" + type + "fullheart", "fat" + type + "threequarterheart", "fat" + type + "halfheart", "fat" + type + "quarterheart"
-            ),
-            texture("fat" + type + "emptyheart")
-         );
-      }
    }
 
    public record HeartSet(ResourceLocation full, ResourceLocation threeQuarter, ResourceLocation half, ResourceLocation quarter, ResourceLocation[] overlays) {

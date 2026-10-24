@@ -17,9 +17,6 @@ Outputs into src/main/resources/assets/loz_hearts/textures/screens/:
                              and over empty containers in the frozen range
   ethereal*.png, etherealemptyheart.png   Eidolon ethereal hearts and their containers
   overlay/chilled*.png       Eidolon Chilled frost, drawn over filled hearts
-  fat<type>fullheart.png, overlay/fat<type>*.png, fat<type>emptyheart.png   Overeating Plus fat armor, drawn over
-                             the hearts; one set per heart type (normal, hardcore, poisoned, withered, malice, frozen,
-                             virulent and their hardcore forms)
 Overflow partials are written straight into overlay/ since they are only ever drawn layered.
 
 Requires Pillow. Run from the repo root: python tools/generate_overflow_textures.py
@@ -87,13 +84,6 @@ HEART_TO_VIRULENT = {
     (255, 200, 200, 255): (205, 120, 200, 255),
     (96, 7, 7, 255): (68, 20, 78, 255),
 }
-# Zelda heart colours -> Overeating Plus fat armor orange-gold
-HEART_TO_FAT = {
-    (255, 19, 19, 255): (255, 163, 11, 255),
-    (187, 19, 19, 255): (255, 104, 0, 255),
-    (255, 200, 200, 255): (255, 230, 120, 255),
-    (96, 7, 7, 255): (190, 70, 0, 255),
-}
 # Zelda heart colours -> Eidolon ethereal lavender
 HEART_TO_ETHEREAL = {
     (255, 19, 19, 255): (166, 146, 214, 255),
@@ -101,7 +91,6 @@ HEART_TO_ETHEREAL = {
     (255, 200, 200, 255): (187, 200, 240, 255),
     (96, 7, 7, 255): (110, 70, 150, 255),
 }
-FAT_EMPTY_FILL = (92, 46, 12, 255)
 # Tough As Nails overheated hearts: a fire gradient from dark orange at the top to yellow at the bottom, in TAN's colours.
 OVERHEATED_ROWS = ((2, (203, 81, 18, 255)), (4, (234, 140, 21, 255)), (5, (255, 170, 63, 255)), (8, (244, 217, 25, 255)))
 OVERHEATED_HIGHLIGHT = (255, 250, 217, 255)
@@ -116,11 +105,6 @@ ICE_SHEEN = (186, 225, 239, 255)
 ICE_CONTAINER = (33, 62, 107, 255)
 ICE_CONTAINER_SHADE = (51, 104, 160, 255)
 OVERHEATED_HARDCORE_MARK = (96, 43, 31, 255)
-# Every heart type the health bar can draw, by texture name prefix. Fat armor gets a variant of each.
-FAT_HEART_TYPES = ("", "hardcore", "poisoned", "hardcorepoison", "withered", "hardcorewithered", "malice", "hardcoremalice",
-                   "frozen", "hardcorefrozen", "virulent", "hardcorevirulent", "overheated", "hardcoreoverheated")
-# How much of a fat variant is fat orange; the rest is the heart it covers.
-FAT_WEIGHT = 0.6
 ETHEREAL_EMPTY_FILL = (52, 30, 48, 255)
 # Eidolon Chilled frost (main, highlight, shadow, cap): a ring inside the outline plus a frosted top.
 CHILLED_PALETTE = ((128, 184, 207, 255), (235, 255, 254, 255), (97, 141, 194, 255), (174, 219, 230, 255))
@@ -217,27 +201,6 @@ def main_colour(name):
         if p[3] != 0 and p != (0, 0, 0, 255) and p not in EMPTY_FILL:
             counts[p] = counts.get(p, 0) + 1
     return max(counts, key=counts.get)
-
-
-def fat_variant(source, clear_empty=False):
-    """The given heart blended pixel by pixel with the plain fat heart. Outline and transparency stay as they are, the
-    dark empty fill of partials is cleared (they are overlays), so status and hardcore patterns show through the fat."""
-    fat = transform(load("fullheart"), HEART_TO_FAT).load()
-    out = load(source)
-    pixels = out.load()
-    for y in range(out.height):
-        for x in range(out.width):
-            p = pixels[x, y]
-            if p[3] == 0 or p == (0, 0, 0, 255):
-                continue
-            if p in EMPTY_FILL:
-                if clear_empty:
-                    pixels[x, y] = (0, 0, 0, 0)
-                continue
-            f = fat[x, y]
-            if f[3] != 0 and f != (0, 0, 0, 255):
-                pixels[x, y] = blend(f, p, FAT_WEIGHT)
-    return out
 
 
 def heart_palette(main):
@@ -360,22 +323,6 @@ def main():
     save(empty_container(ETHEREAL_EMPTY_FILL), "etherealemptyheart")
     for part in heart_parts:
         save(frost_frame(part), "overlay", "chilled" + part)
-    # Overeating fat armor sits on top of the health hearts, so its partials only exist as overlays. One set per heart
-    # type, so fat over poisoned / withered / frozen / hardcore / virulent hearts takes on their look.
-    for prefix in FAT_HEART_TYPES:
-        if prefix == "":
-            save(transform(load("fullheart"), HEART_TO_FAT), "fatfullheart")
-            for partial in PARTIAL_HEARTS:
-                save(transform(load(partial), HEART_TO_FAT, clear_empty=True), "overlay", "fat" + partial)
-            save(empty_container(FAT_EMPTY_FILL), "fatemptyheart")
-            continue
-
-        save(fat_variant(prefix + "fullheart"), "fat" + prefix + "fullheart")
-        for partial in PARTIAL_HEARTS:
-            save(fat_variant(prefix + partial, clear_empty=True), "overlay", "fat" + prefix + partial)
-        tint = tuple(round(c * 0.45) for c in main_colour(prefix + "fullheart")[:3]) + (255,)
-        save(empty_container(blend(FAT_EMPTY_FILL, tint, FAT_WEIGHT)), "fat" + prefix + "emptyheart")
-
     # Overflowing Bars colours. The partials exist both standalone (with the dark empty part, for Overflowing Bars'
     # colorize_first_row / inverse_coloring on a single row) and as overlays (for a top layer over a full one).
     for prefix, out_prefix in (("", "overflow"), ("hardcore", "hardcoreoverflow")):

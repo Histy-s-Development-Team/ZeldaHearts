@@ -1,7 +1,6 @@
 package net.oraclehisty.lozhearts.compat;
 
 import net.oraclehisty.lozhearts.client.screens.FourWayHealthBarOverlay;
-import net.oraclehisty.lozhearts.client.screens.FourWayHealthBarOverlay.FatHearts;
 import net.oraclehisty.lozhearts.client.screens.FourWayHealthBarOverlay.HeartSet;
 import net.oraclehisty.lozhearts.configuration.ZeldaRenderConfigConfiguration;
 
@@ -24,9 +23,7 @@ public final class UndergardenCompat {
          "UNDERGARDEN_VIRULENT",
          ZeldaRenderConfigConfiguration.UNDERGARDEN_VIRULENT_HEARTS::get,
          VIRULENT,
-         HARDCORE_VIRULENT,
-         FatHearts.of("virulent"),
-         FatHearts.of("hardcorevirulent")
+         HARDCORE_VIRULENT
       );
    }
 }

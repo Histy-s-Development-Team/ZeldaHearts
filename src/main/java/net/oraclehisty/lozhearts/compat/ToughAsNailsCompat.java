@@ -1,7 +1,6 @@
 package net.oraclehisty.lozhearts.compat;
 
 import net.oraclehisty.lozhearts.client.screens.FourWayHealthBarOverlay;
-import net.oraclehisty.lozhearts.client.screens.FourWayHealthBarOverlay.FatHearts;
 import net.oraclehisty.lozhearts.client.screens.FourWayHealthBarOverlay.HeartSet;
 import net.oraclehisty.lozhearts.configuration.ZeldaRenderConfigConfiguration;
 import net.minecraft.world.entity.player.Player;
@@ -29,9 +28,7 @@ public final class ToughAsNailsCompat {
          ZeldaRenderConfigConfiguration.TOUGH_AS_NAILS_HEARTS::get,
          ToughAsNailsCompat::isOverheated,
          OVERHEATED,
-         HARDCORE_OVERHEATED,
-         FatHearts.of("overheated"),
-         FatHearts.of("hardcoreoverheated")
+         HARDCORE_OVERHEATED
       );
    }
 

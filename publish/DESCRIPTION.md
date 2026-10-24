@@ -41,14 +41,14 @@ client config.
 | --- | --- |
 | **AppleSkin** | The "health restored by this food" preview flashes as quarter hearts, lined up with your Zelda hearts. |
 | **Overflowing Bars** | Health and armor stack into a single row the Overflowing Bars way, with its row counter and settings. Each extra layer gets its own colour, or switch to Overflowing Bars' classic orange/cyan. |
-| **The Aether** | Life Shards give your first hearts a silver aura that sits over any heart colour and fades as you take damage. |
+| **The Aether** | Life Shards give your first hearts a silver aura that sits over any heart colour and fades as you take damage. With Overeating Plus, the aura follows the shape of fat hearts too. |
 | **Legendary Survival Overhaul** | Broken hearts and shield health join the Zelda bar as quarter hearts. |
 | **The Undergarden** | Virulence turns your hearts purple. |
 | **Eidolon: Repraised** | Ethereal hearts appear as lavender quarter hearts, and Chilled frosts over your hearts. |
 | **Farmer's Delight** | The Comfort sheen sweeps across your hearts while it heals you. |
-| **Overeating Plus** | Fat armor layers over your hearts, matching whatever hearts it covers: poisoned, withered, frozen, hardcore and more. |
-| **Tough As Nails** | Hyperthermia shows overheated hearts. Hypothermia freezes them, with no flicker. |
-| **Cold Sweat** | Frozen health ices over your first hearts as you get colder. |
+| **Overeating Plus** | Fat armor layers over your hearts using Overeating's own fat heart, cut into quarters. Over normal hearts it keeps Overeating's orange; over poisoned, withered, frozen and other hearts, and over each Overflowing Bars layer, it takes that heart's color. Fat armor builds up while you're at full health. |
+| **Tough As Nails** | Hyperthermia shows overheated hearts. Hypothermia freezes them. |
+| **Cold Sweat** | Shows frozen hearts. |
 
 ---
 
@@ -58,12 +58,12 @@ client config.
 - Zelda hearts on or off
 - Malice hearts
 - Zelda armor row
-- Each mod integration, plus the Overflowing Bars layer colours
+- Each mod integration, plus the Overflowing Bars layer colors
 
 **Server** (`Zelda Hearts Server.toml`)
 - Starting health and health per Heart Container
 - Which mobs drop Heart Pieces, and how often
-- Automatic boss detection on or off, extra bosses to include, and how often bosses drop Heart Containers
+- Automatic boss detection on or off, extra bosses to include, and how often bosses drop Heart Containers, all using #c:bosses as the automatic tag.
 
 ---
 
@@ -77,4 +77,4 @@ client config.
 
 ## 🙏 Credits
 
-Zelda Hearts was originally created by **Dogthehog007**.
+Zelda Hearts was originally created by **Dogthehog007** using MCreator.
