@@ -3,8 +3,6 @@ package net.oraclehisty.lozhearts.procedures;
 import javax.annotation.Nullable;
 import net.oraclehisty.lozhearts.init.LozHeartsModGameRules;
 import net.oraclehisty.lozhearts.network.LozHeartsModVariables;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -35,10 +33,6 @@ public class OnDealthSetHealthProcedure {
                         + ((LozHeartsModVariables.PlayerVariables)entity.getData(LozHeartsModVariables.PLAYER_VARIABLES)).Player_Max_Health
                            * LozHeartsModVariables.MapVariables.get(world).Extra_Health
                   );
-            }
-
-            if (world instanceof ServerLevel _level) {
-               _level.getServer().getPlayerList().broadcastSystemMessage(Component.literal("error").withColor(13369395), false);
             }
          }
       }

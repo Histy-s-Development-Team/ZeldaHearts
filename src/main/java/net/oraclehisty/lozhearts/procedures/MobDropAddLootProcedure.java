@@ -35,7 +35,7 @@ public class MobDropAddLootProcedure {
       if (entity != null) {
          if (world.getLevelData().getGameRules().getBoolean(LozHeartsModGameRules.DO_HEART_CONTAINER)) {
             for (String stringiterator : ZeldaHeartsConfigConfiguration.MOB_CAN_DROP.get()) {
-               if (BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equals(stringiterator)
+               if (BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equalsIgnoreCase(stringiterator.trim())
                   && 1 == Mth.nextInt(RandomSource.create(), 1, (int)((Double)ZeldaHeartsConfigConfiguration.MOB_DROP_CHANCE.get()).doubleValue())
                   && world instanceof ServerLevel _level) {
                   ItemEntity entityToSpawn = new ItemEntity(_level, x, y, z, new ItemStack((ItemLike)LozHeartsModItems.HEART_PIECE.get()));

@@ -2,8 +2,6 @@ package net.oraclehisty.lozhearts.procedures;
 
 import net.oraclehisty.lozhearts.init.LozHeartsModGameRules;
 import net.oraclehisty.lozhearts.network.LozHeartsModVariables;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -37,10 +35,6 @@ public class HeartContainerUsedProcedure {
                      false
                   )
                );
-            }
-
-            if (world instanceof ServerLevel _level) {
-               _level.getServer().getPlayerList().broadcastSystemMessage(Component.literal("error").withColor(13369395), false);
             }
          }
       }
