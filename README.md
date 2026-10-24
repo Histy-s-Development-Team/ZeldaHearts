@@ -92,10 +92,32 @@ the preview is now drawn on the Zelda bar.
 The Life Shard frames, shield, broken, virulent, overheated, Cold Sweat ice, ethereal, chilled and fat heart textures are generated placeholders in the original's pixel style. Swap in
 hand-drawn versions under `textures/screens/` if you want.
 
-## Bugs in the original, not yet fixed
+## Heart Container drops from bosses
 
-- Every login, respawn and Heart Container use broadcasts a red `error` chat message to all players
-  (`PlayerJoinWorldFirstTimeSetHealthProcedure`, `OnDealthSetHealthProcedure`, `HeartContainerUsedProcedure`).
-- The default boss drop list says `Minecraft:ender_dragon`. Entity ids are lowercase, so the dragon never drops a Heart
-  Container unless the config is edited.
+Every boss drops one Heart Container, found automatically through the shared `c:bosses` entity tag. NeoForge puts the
+Ender Dragon and the Wither in it, and mods tag their own bosses there: The Aether (Slider, Valkyrie Queen, Sun Spirit)
+and The Undergarden (Forgotten Guardian) already do. The server config's `boss__can__drop` list adds bosses a mod didn't
+tag, and `boss__tag__drops` turns the automatic detection off. A boss on both still drops a single Heart Container.
+(The original rolled once per matching list entry, so a duplicated entry meant duplicate drops.) The Ender Dragon's
+killing blow fires the death event before its dying animation, so it drops normally. Only `/kill` skips that.
+
+### Game tests
+
+`./gradlew runGameTestServer -PnoCompatMods` runs the game tests in `src/gametest` (they never ship in the jar).
+They check that:
+- the Wither and the Ender Dragon each drop exactly one Heart Container, and a Pig drops none
+- bosses are found from the tag alone, with an empty list
+- with the tag off, the list still works, matching ids ignoring case and stray spaces
+- a mob listed as `Minecraft:Zombie ` still drops a Heart Piece
+
+## Bugs fixed from the original
+
+- Every login, respawn and Heart Container use sent a red `error` chat message to all players
+  (`PlayerJoinWorldFirstTimeSetHealthProcedure`, `OnDealthSetHealthProcedure`, `HeartContainerUsedProcedure`). Removed.
+- The default boss drop list said `Minecraft:ender_dragon`, and entity ids only matched exactly, so the dragon never
+  dropped a Heart Container. The default is now lowercase. Both drop lists now match ids case-insensitively and ignore
+  stray spaces, so existing configs with the old value also work.
+
+## Known issues in the original, not yet fixed
+
 - The Heart Container's effect runs on the client as well as the server.

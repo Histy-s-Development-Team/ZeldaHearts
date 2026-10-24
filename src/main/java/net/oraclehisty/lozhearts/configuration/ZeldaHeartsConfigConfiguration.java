@@ -12,6 +12,7 @@ public class ZeldaHeartsConfigConfiguration {
    public static final ConfigValue<Double> EXTRA_HEALTH;
    public static final ConfigValue<List<? extends String>> MOB_CAN_DROP;
    public static final ConfigValue<Double> MOB_DROP_CHANCE;
+   public static final ConfigValue<Boolean> BOSS_TAG_DROPS;
    public static final ConfigValue<List<? extends String>> BOSS_CAN_DROP;
    public static final ConfigValue<Double> BOSS_DROP_CHANCE;
 
@@ -27,8 +28,14 @@ public class ZeldaHeartsConfigConfiguration {
          .defineList("mob__can__drop", List.of("minecraft:zombie", "minecraft:skeleton"), entry -> true);
       MOB_DROP_CHANCE = BUILDER.comment("Change the chance of all listed mobs dropping a heart piece (Default is 1/100 or 1% chance)")
          .define("mob__drop__chance", 100.0);
-      BOSS_CAN_DROP = BUILDER.comment("Adds or removes a mob to the list of mobs that can drop  a Heart Container")
-         .defineList("boss__can__drop", List.of("Minecraft:ender_dragon", "minecraft:wither"), entry -> true);
+      BOSS_TAG_DROPS = BUILDER.comment(
+            "Bosses drop a Heart Container automatically: every mob in the c:bosses entity tag (the Ender Dragon, the Wither and bosses other mods tag, e.g. The Aether's and The Undergarden's)"
+         )
+         .define("boss__tag__drops", true);
+      BOSS_CAN_DROP = BUILDER.comment(
+            "More mobs that drop a Heart Container, for bosses a mod didn't put in the c:bosses tag (or every boss if boss__tag__drops is off)"
+         )
+         .defineList("boss__can__drop", List.of("minecraft:ender_dragon", "minecraft:wither"), entry -> true);
       BOSS_DROP_CHANCE = BUILDER.comment("Change the chance of all listed boss mobs dropping a heart container (Default is 1/1 or 100% chance)")
          .define("boss__drop__chance", 1.0);
       BUILDER.pop();
