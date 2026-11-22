@@ -35,8 +35,8 @@ The dev client runs AppleSkin, Overflowing Bars, The Aether, The Undergarden, Ei
 Overeating Plus, Cloth Config and Configured. Legendary Survival Overhaul is compiled against but left out of the dev
 client for now, to show its integration stays optional (uncomment its `compatRuntime` line to test it again). Temperature
 mods are added one at a time with `-PtempMod`. Dev-only details:
-- The dev client runs NeoForge `neo_version` (21.1.264, which Overeating Plus needs). The built mod still accepts
-  `neo_version_range`, the original's `[21.1.232,)`.
+- The dev client runs NeoForge `neo_version` (21.1.267, the latest for 1.21.1). The built mod accepts
+  `neo_version_range`, `[21.1.264,)`: 21.1.264 is the first build with a security fix.
 - The Aether bundles Accessories built for the release Minecraft jar, and its mixins fail in the recompiled dev jar.
   Like Aether's own build (`accessories_dev_version` on `1.21.1-develop`), the dev client adds the newer Accessories
   `1.1.0-beta.49` standalone, which NeoForge loads instead of the bundled copy.

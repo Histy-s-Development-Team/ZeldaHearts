@@ -70,7 +70,7 @@ client config.
 ## 📋 Requirements
 
 - **Minecraft** 1.21.1
-- **NeoForge** 21.1.232 or newer
+- **NeoForge** 21.1.264 or newer
 - Install on **both client and server** (it adds items and a game rule).
 
 ---
