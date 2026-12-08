@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.oraclehisty.lozhearts.compat.mixin",
+  "plugin": "net.oraclehisty.lozhearts.compat.mixin.LozHeartsMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "foodapi.PufferfishStaminaThresholdMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

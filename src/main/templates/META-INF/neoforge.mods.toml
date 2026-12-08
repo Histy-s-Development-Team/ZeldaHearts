@@ -11,6 +11,10 @@ credits="Original mod by Dogthehog007, created using MCreator"
 authors="Dogthehog007"
 description='''Ever wanted your hearts to take up less space?'''
 
+# Only the compat mixins; each is skipped unless the mods it needs are installed (compat.mixin.LozHeartsMixinPlugin)
+[[mixins]]
+    config="${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

@@ -42,6 +42,13 @@ sourceSets.main.resources {
 var noCompatMods = providers.gradleProperty("noCompatMods").isPresent()
 // -PtempMod=tan or -PtempMod=coldsweat: which temperature mod the dev client runs. Never both, so each is tested alone.
 var tempMod = providers.gradleProperty("tempMod").getOrElse("")
+// -PhungerMods: add Food API, Pufferfish's Attributes and Apothic Attributes (with Placebo) to the dev client, server and
+// game test server, to test the hunger compat between them. Works with or without -PnoCompatMods. A comma-separated list
+// picks some of them: -PhungerMods=foodapi,pufferfish (names: foodapi, pufferfish, apothic).
+var hungerModsProperty = providers.gradleProperty("hungerMods")
+var hungerMods = hungerModsProperty.isPresent()
+var hungerModList = hungerModsProperty.getOrElse("").split(",").collect { it.trim() }.findAll { !it.isEmpty() }
+var hungerMod = { String name -> hungerMods && (hungerModList.isEmpty() || hungerModList.contains(name)) }
 
 repositories {
     maven {
@@ -157,6 +164,10 @@ neoForge {
             // "REGISTRIES": For firing of registry events.
             // "REGISTRYDUMP": For getting the contents of all registries.
             systemProperty 'forge.logging.markers', 'REGISTRIES'
+            // -PmixinExport writes every mixin-transformed class to <run folder>/.mixin.out, to check how mixins stack
+            if (providers.gradleProperty("mixinExport").isPresent()) {
+                systemProperty 'mixin.debug.export', 'true'
+            }
 
             // Recommended logging level for the console
             // You can set various levels here.
@@ -189,6 +200,16 @@ configurations {
     compatRuntime
     tanRuntime
     coldSweatRuntime
+    foodApiRuntime
+    pufferfishRuntime
+    apothicRuntime
+    [foodapi: foodApiRuntime, pufferfish: pufferfishRuntime, apothic: apothicRuntime].each { name, runtime ->
+        if (hungerMod(name)) {
+            localRuntime.extendsFrom runtime
+            // the game test server too, for the hunger compat tests
+            gametestRuntimeClasspath.extendsFrom runtime
+        }
+    }
     if (!noCompatMods) {
         localRuntime.extendsFrom compatRuntime
         if (tempMod == "tan") {
@@ -237,6 +258,15 @@ dependencies {
     compatRuntime "maven.modrinth:farmers-delight:${farmersdelight_version}"
     compileOnly "maven.modrinth:overeating:${overeating_version}"
     compatRuntime "maven.modrinth:overeating:${overeating_version}"
+    // Hunger mods (-PhungerMods): Food API is the preferred hunger hook; Pufferfish's Attributes and Apothic Attributes
+    // are compiled against for the compat that keeps them from fighting it
+    compileOnly "maven.modrinth:food-api:${foodapi_version}"
+    foodApiRuntime "maven.modrinth:food-api:${foodapi_version}"
+    compileOnly "maven.modrinth:attributes:${puffishattributes_version}"
+    pufferfishRuntime "maven.modrinth:attributes:${puffishattributes_version}"
+    compileOnly "maven.modrinth:apothic-attributes:${apothicattributes_version}"
+    apothicRuntime "maven.modrinth:apothic-attributes:${apothicattributes_version}"
+    apothicRuntime "maven.modrinth:placebo:${placebo_version}"
 }
 
 // Dev client config values that should always hold. run/ is not tracked, so these are re-applied before every client
